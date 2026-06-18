@@ -1,0 +1,121 @@
+@startuml PDS Learning Domain Relationships
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 14
+skinparam classFontName Arial
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam backgroundColor white
+
+' Definir colores para diferentes tipos de entidades
+skinparam class {
+    BackgroundColor<<Core>> LightBlue
+    BackgroundColor<<Progress>> LightGreen
+    BackgroundColor<<Strategy>> LightYellow
+    BackgroundColor<<Question>> LightCyan
+}
+
+package "Core Domain" {
+    class Usuario <<Core>> {
+        -id: Long
+        -nombreReal: String
+        -nombreUsuario: String
+        -email: String
+        -premium: boolean
+    }
+    
+    class Curso <<Core>> {
+        -id: Long
+        -titulo: String
+        -descripcion: String
+        -categoria: String
+        -dificultad: Dificultad
+    }
+    
+    class BloqueContenido <<Core>> {
+        -id: Long
+        -titulo: String
+        -descripcion: String
+        -contenido: String
+    }
+}
+
+package "Question Types" {
+    abstract class Pregunta <<Question>> {
+        -id: Long
+        -enunciado: String
+    }
+    
+    class PreguntaVerdaderoFalso <<Question>>
+    class PreguntaOpcionMultiple <<Question>>
+    class PreguntaCompletar <<Question>>
+    class PreguntaFlashcard <<Question>>
+}
+
+package "Progress Tracking" {
+    class ProgresoUsuario <<Progress>> {
+        -id: Long
+        -completado: boolean
+        -tiempoTotalEstudioMinutos: int
+    }
+    
+    class EstadisticasUsuario <<Progress>> {
+        -id: Long
+        -totalRespuestasCorrectas: int
+        -totalCursosCompletados: int
+        -rachaActual: int
+    }
+}
+
+package "Learning Strategies" {
+    interface EstrategiaAprendizaje <<Strategy>>
+    class EstrategiaSecuencial <<Strategy>>
+    class EstrategiaAleatoria <<Strategy>>
+    class EstrategiaRepeticionEspaciada <<Strategy>>
+}
+
+enum Dificultad {
+    PRINCIPIANTE
+    INTERMEDIO
+    AVANZADO
+}
+
+' ===== RELACIONES PRINCIPALES =====
+
+' Usuario es el centro del dominio
+Usuario ||--|| EstadisticasUsuario : "tiene estadísticas"
+Usuario ||--o{ ProgresoUsuario : "tiene progreso"
+Usuario ||--o{ Curso : "crea cursos"
+Usuario }o--o{ Curso : "se inscribe en"
+
+' Curso contiene bloques y preguntas
+Curso ||--o{ BloqueContenido : "contiene"
+BloqueContenido ||--o{ Pregunta : "contiene"
+
+' ProgresoUsuario rastrea el progreso
+ProgresoUsuario }o--|| Usuario : "pertenece a"
+ProgresoUsuario }o--|| Curso : "pertenece a"
+ProgresoUsuario }o--o{ BloqueContenido : "rastrea"
+ProgresoUsuario }o--o{ Pregunta : "rastrea"
+
+' Herencia de preguntas
+Pregunta <|-- PreguntaVerdaderoFalso
+Pregunta <|-- PreguntaOpcionMultiple
+Pregunta <|-- PreguntaCompletar
+Pregunta <|-- PreguntaFlashcard
+
+' Estrategias de aprendizaje
+EstrategiaAprendizaje <|.. EstrategiaSecuencial
+EstrategiaAprendizaje <|.. EstrategiaAleatoria
+EstrategiaAprendizaje <|.. EstrategiaRepeticionEspaciada
+Curso ..> EstrategiaAprendizaje : "usa"
+
+' Curso tiene dificultad
+Curso }o--|| Dificultad : "tiene"
+
+' EstadisticasUsuario rastrea cursos completados
+EstadisticasUsuario }o--|| Usuario : "pertenece a"
+EstadisticasUsuario }o--o{ Curso : "rastrea completados"
+
+@enduml 

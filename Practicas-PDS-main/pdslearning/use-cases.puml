@@ -1,0 +1,110 @@
+@startuml PDS Learning Use Cases
+
+!theme plain
+skinparam actorStyle awesome
+skinparam usecase {
+    BackgroundColor LightBlue
+    BorderColor DarkBlue
+    FontColor Black
+}
+skinparam actor {
+    BackgroundColor LightGreen
+    BorderColor DarkGreen
+}
+
+left to right direction
+
+actor "Usuario" as U
+actor "Usuario Premium" as UP
+actor "Creador de Cursos" as CC
+
+rectangle "Sistema de Gestión de Cursos PDS" {
+    
+    package "Gestión de Usuarios" {
+        usecase "Registrarse" as UC1
+        usecase "Iniciar Sesión" as UC2
+        usecase "Ver Perfil" as UC3
+        usecase "Actualizar Perfil" as UC4
+        usecase "Activar Premium" as UC5
+    }
+    
+    package "Gestión de Cursos" {
+        usecase "Ver Cursos Disponibles" as UC6
+        usecase "Inscribirse en Curso" as UC7
+        usecase "Ver Progreso en Curso" as UC8
+        usecase "Crear Curso" as UC9
+        usecase "Editar Curso" as UC10
+        usecase "Eliminar Curso" as UC11
+        usecase "Importar Curso desde JSON" as UC12
+    }
+    
+    package "Aprendizaje" {
+        usecase "Seleccionar Estrategia de Aprendizaje" as UC13
+        usecase "Estudiar Curso" as UC14
+        usecase "Responder Preguntas" as UC15
+        usecase "Ver Contenido del Bloque" as UC16
+        usecase "Marcar Bloque como Completado" as UC17
+    }
+    
+    package "Seguimiento de Progreso" {
+        usecase "Ver Estadísticas Personales" as UC18
+        usecase "Ver Ranking de Usuarios" as UC19
+        usecase "Ver Historial de Actividad" as UC20
+        usecase "Ver Tiempo de Estudio" as UC21
+    }
+    
+    package "Gestión de Contenido" {
+        usecase "Crear Bloques de Contenido" as UC22
+        usecase "Agregar Preguntas" as UC23
+        usecase "Editar Preguntas" as UC24
+        usecase "Eliminar Preguntas" as UC25
+    }
+}
+
+' Relaciones Usuario
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC6
+U --> UC7
+U --> UC8
+U --> UC13
+U --> UC14
+U --> UC15
+U --> UC16
+U --> UC17
+U --> UC18
+U --> UC20
+U --> UC21
+
+' Relaciones Usuario Premium
+UP --> UC5
+UP --> UC19
+
+' Relaciones Creador de Cursos
+CC --> UC9
+CC --> UC10
+CC --> UC11
+CC --> UC12
+CC --> UC22
+CC --> UC23
+CC --> UC24
+CC --> UC25
+
+' Herencia
+UP --|> U
+CC --|> U
+
+' Incluye
+UC14 ..> UC15 : <<include>>
+UC14 ..> UC16 : <<include>>
+UC14 ..> UC17 : <<include>>
+UC9 ..> UC22 : <<include>>
+UC22 ..> UC23 : <<include>>
+
+' Extiende
+UC18 ..> UC19 : <<extend>>
+UC8 ..> UC18 : <<extend>>
+
+@enduml 

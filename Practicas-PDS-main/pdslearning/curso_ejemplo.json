@@ -1,0 +1,107 @@
+{
+  "titulo": "Introducción a Java",
+  "descripcion": "Aprende los fundamentos de Java desde cero",
+  "categoria": "Programación",
+  "dificultad": "PRINCIPIANTE",
+  "bloques": [
+    {
+      "titulo": "Introducción a Java",
+      "descripcion": "Conceptos básicos de Java",
+      "contenido": "Java es un lenguaje de programación orientado a objetos desarrollado por Sun Microsystems. Es uno de los lenguajes más populares y versátiles del mundo.",
+      "preguntas": [
+        {
+          "tipo": "VERDADERO_FALSO",
+          "enunciado": "Java es un lenguaje compilado e interpretado",
+          "respuestaCorrecta": true
+        },
+        {
+          "tipo": "OPCION_MULTIPLE",
+          "enunciado": "¿Cuál de las siguientes características NO es propia de Java?",
+          "opciones": [
+            "Orientado a objetos",
+            "Interpretado",
+            "Tipado estático",
+            "Compilado a código máquina nativo"
+          ],
+          "respuestasCorrectas": ["Compilado a código máquina nativo"]
+        },
+        {
+          "tipo": "COMPLETAR",
+          "enunciado": "Java fue desarrollado originalmente por ___",
+          "respuestasCorrectas": ["Sun Microsystems"]
+        },
+        {
+          "tipo": "FLASHCARD",
+          "enunciado": "¿Java es un lenguaje de programación interpretado?",
+          "respuestaCorrecta": true
+        }
+      ]
+    },
+    {
+      "titulo": "Variables y Tipos de Datos",
+      "descripcion": "Aprende sobre las variables y tipos de datos en Java",
+      "contenido": "En Java, las variables son contenedores para almacenar datos. Java es un lenguaje de tipado estático, lo que significa que todas las variables deben declararse con un tipo de dato específico.",
+      "preguntas": [
+        {
+          "tipo": "VERDADERO_FALSO",
+          "enunciado": "En Java, una variable puede cambiar de tipo después de ser declarada",
+          "respuestaCorrecta": false
+        },
+        {
+          "tipo": "OPCION_MULTIPLE",
+          "enunciado": "¿Cuál de los siguientes NO es un tipo primitivo en Java?",
+          "opciones": [
+            "int",
+            "String",
+            "boolean",
+            "double"
+          ],
+          "respuestasCorrectas": ["String"]
+        },
+        {
+          "tipo": "COMPLETAR",
+          "enunciado": "Para declarar una constante en Java se usa la palabra clave ___",
+          "respuestasCorrectas": ["final"]
+        },
+        {
+          "tipo": "FLASHCARD",
+          "enunciado": "¿El tipo 'String' es una clase en Java?",
+          "respuestaCorrecta": true
+        }
+      ]
+    },
+    {
+      "titulo": "Estructuras de Control",
+      "descripcion": "Aprende sobre las estructuras de control en Java",
+      "contenido": "Las estructuras de control permiten controlar el flujo de ejecución de un programa. Java incluye estructuras como if-else, switch, while, do-while y for.",
+      "preguntas": [
+        {
+          "tipo": "VERDADERO_FALSO",
+          "enunciado": "El bucle do-while siempre ejecuta su cuerpo al menos una vez",
+          "respuestaCorrecta": true
+        },
+        {
+          "tipo": "OPCION_MULTIPLE",
+          "enunciado": "¿Cuál de las siguientes NO es una estructura de control en Java?",
+          "opciones": [
+            "if-else",
+            "switch",
+            "repeat-until",
+            "for"
+          ],
+          "respuestasCorrectas": ["repeat-until"]
+        },
+        {
+          "tipo": "COMPLETAR",
+          "enunciado": "La estructura ___ permite ejecutar un bloque de código mientras una condición sea verdadera",
+          "respuestasCorrectas": ["while"]
+        },
+        {
+          "tipo": "FLASHCARD",
+          "enunciado": "¿El bucle for-each se introdujo en Java 5?",
+          "respuestaCorrecta": true
+        }
+      ]
+    }
+  ]
+} 

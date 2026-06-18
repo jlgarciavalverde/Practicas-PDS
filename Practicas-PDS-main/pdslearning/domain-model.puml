@@ -1,0 +1,271 @@
+@startuml PDS Learning Domain Model
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam classFontName Arial
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+' Definir colores para diferentes tipos de entidades
+skinparam class {
+    BackgroundColor<<Entity>> LightBlue
+    BackgroundColor<<ValueObject>> LightGreen
+    BackgroundColor<<Enum>> LightYellow
+    BackgroundColor<<Abstract>> LightGray
+}
+
+package "um.pds.model" {
+    
+    ' ===== ENUMERACIONES =====
+    enum Dificultad <<Enum>> {
+        PRINCIPIANTE
+        INTERMEDIO
+        AVANZADO
+        --
+        +getDescripcion(): String
+    }
+    
+    ' ===== ENTIDADES PRINCIPALES =====
+    class Usuario <<Entity>> {
+        -id: Long
+        -nombreReal: String
+        -nombreUsuario: String
+        -email: String
+        -password: String
+        -fechaNacimiento: LocalDate
+        -fechaRegistro: LocalDateTime
+        -premium: boolean
+        --
+        +inicializarEstadisticas()
+        +registrarRespuestaCorrecta(pregunta: Pregunta)
+        +registrarRespuestaIncorrecta()
+        +registrarTiempoEstudio(fecha: LocalDate, minutos: int)
+        +registrarCursoCompletado(curso: Curso)
+        +agregarCursoCreado(curso: Curso)
+        +eliminarCursoCreado(curso: Curso)
+        +inscribirseEnCurso(curso: Curso)
+        +darseDeBajaDeCurso(curso: Curso)
+        +getProgresoPorCurso(curso: Curso): Optional<ProgresoUsuario>
+    }
+    
+    class Curso <<Entity>> {
+        -id: Long
+        -titulo: String
+        -descripcion: String
+        -categoria: String
+        -dificultad: Dificultad
+        -fechaCreacion: LocalDateTime
+        -fechaActualizacion: LocalDateTime
+        -estrategiaAprendizaje: EstrategiaAprendizaje
+        -preguntasRespondidas: List<Pregunta>
+        --
+        +agregarBloque(bloque: BloqueContenido)
+        +eliminarBloque(bloque: BloqueContenido)
+        +setEstrategiaAprendizaje(estrategia: EstrategiaAprendizaje)
+        +obtenerSiguientePregunta(): Pregunta
+        +marcarPreguntaRespondida(pregunta: Pregunta)
+        +reiniciarAprendizaje()
+        +estaInscrito(usuario: Usuario): boolean
+        +inscribirUsuario(usuario: Usuario)
+        +desinscribirUsuario(usuario: Usuario)
+    }
+    
+    class BloqueContenido <<Entity>> {
+        -id: Long
+        -titulo: String
+        -descripcion: String
+        -contenido: String
+        --
+        +agregarPregunta(pregunta: Pregunta)
+        +eliminarPregunta(pregunta: Pregunta)
+    }
+    
+    ' ===== JERARQUÍA DE PREGUNTAS =====
+    abstract class Pregunta <<Abstract>> {
+        -id: Long
+        -enunciado: String
+        -fechaCreacion: LocalDateTime
+        -fechaActualizacion: LocalDateTime
+        --
+        +{abstract} validarRespuesta(respuesta: Object): boolean
+    }
+    
+    class PreguntaVerdaderoFalso {
+        -respuestaCorrecta: boolean
+        --
+        +validarRespuesta(respuesta: Object): boolean
+    }
+    
+    class PreguntaOpcionMultiple {
+        -opciones: List<String>
+        -respuestasCorrectas: List<String>
+        --
+        +validarRespuesta(respuesta: Object): boolean
+    }
+    
+    class PreguntaCompletar {
+        -respuestasCorrectas: List<String>
+        --
+        +validarRespuesta(respuesta: Object): boolean
+    }
+    
+    class PreguntaFlashcard {
+        -respuestaCorrecta: boolean
+        --
+        +validarRespuesta(respuesta: Object): boolean
+    }
+    
+    ' ===== ENTIDADES DE PROGRESO =====
+    class ProgresoUsuario <<Entity>> {
+        -id: Long
+        -ultimoBloqueCompletado: Long
+        -ultimaPreguntaCompletada: Long
+        -fechaUltimoAcceso: LocalDateTime
+        -tiempoTotalEstudioMinutos: int
+        -completado: boolean
+        -fechaCompletado: LocalDateTime
+        -bloquesCompletados: Map<BloqueContenido, Boolean>
+        -preguntasRespondidas: Map<Pregunta, Boolean>
+        -respuestasUsuario: Map<Pregunta, String>
+        --
+        +marcarBloqueCompletado(bloque: BloqueContenido)
+        +marcarPreguntaRespondida(pregunta: Pregunta, correcta: boolean)
+        +actualizarTiempoEstudio(minutos: int)
+        +getPorcentajeCompletado(): double
+        +isBloqueCompletado(bloque: BloqueContenido): boolean
+        +isPreguntaRespondida(pregunta: Pregunta): boolean
+        +isPreguntaCorrecta(pregunta: Pregunta): boolean
+        +guardarRespuestaUsuario(pregunta: Pregunta, respuesta: Object)
+        +getRespuestaUsuario(pregunta: Pregunta): String
+    }
+    
+    class EstadisticasUsuario <<Entity>> {
+        -id: Long
+        -totalRespuestasCorrectas: int
+        -totalRespuestasIncorrectas: int
+        -totalCursosCompletados: int
+        -totalCursosCreados: int
+        -totalTiempoEstudioMinutos: int
+        -rachaActual: int
+        -rachaMaxima: int
+        -ultimaFechaEstudio: LocalDate
+        -tiempoEstudioPorDia: Map<LocalDate, Integer>
+        -cursosCompletadosMap: Map<Curso, Boolean>
+        -preguntasAcertadasPorCategoria: Map<String, Integer>
+        --
+        +registrarRespuestaCorrecta(pregunta: Pregunta)
+        +registrarRespuestaIncorrecta()
+        +registrarTiempoEstudio(fecha: LocalDate, minutos: int)
+        +registrarCursoCompletado(curso: Curso)
+        +registrarCursoCreado()
+        +getPorcentajeRespuestasCorrectas(): double
+        +getTiempoPromedioEstudioPorDia(): double
+        +isCursoCompletado(curso: Curso): boolean
+    }
+    
+    ' ===== VALUE OBJECTS =====
+    class DatosCurso <<ValueObject>> {
+        -titulo: String
+        -descripcion: String
+        -categoria: String
+        -dificultad: Dificultad
+    }
+    
+    class DatosPerfil <<ValueObject>> {
+        -nombreReal: String
+        -nombreUsuario: String
+        -email: String
+        -fechaNacimiento: LocalDate
+    }
+}
+
+' ===== PAQUETE DE ESTRATEGIAS =====
+package "um.pds.estrategia" {
+    interface EstrategiaAprendizaje {
+        +{abstract} obtenerSiguientePregunta(preguntas: List<Pregunta>, preguntasRespondidas: List<Pregunta>): Pregunta
+        +{abstract} reiniciar()
+        +{abstract} getNombre(): String
+        +{abstract} getDescripcion(): String
+    }
+    
+    class EstrategiaSecuencial {
+        +obtenerSiguientePregunta(preguntas: List<Pregunta>, preguntasRespondidas: List<Pregunta>): Pregunta
+        +reiniciar()
+        +getNombre(): String
+        +getDescripcion(): String
+    }
+    
+    class EstrategiaAleatoria {
+        +obtenerSiguientePregunta(preguntas: List<Pregunta>, preguntasRespondidas: List<Pregunta>): Pregunta
+        +reiniciar()
+        +getNombre(): String
+        +getDescripcion(): String
+    }
+    
+    class EstrategiaRepeticionEspaciada {
+        -intervalos: Map<Pregunta, Integer>
+        +obtenerSiguientePregunta(preguntas: List<Pregunta>, preguntasRespondidas: List<Pregunta>): Pregunta
+        +reiniciar()
+        +getNombre(): String
+        +getDescripcion(): String
+    }
+}
+
+' ===== RELACIONES ENTRE ENTIDADES =====
+
+' Usuario - EstadisticasUsuario (1:1)
+Usuario ||--|| EstadisticasUsuario : tiene
+
+' Usuario - Curso (creador) (1:N)
+Usuario ||--o{ Curso : crea
+
+' Usuario - Curso (inscripción) (N:N)
+Usuario }o--o{ Curso : se inscribe en
+
+' Usuario - ProgresoUsuario (1:N)
+Usuario ||--o{ ProgresoUsuario : tiene
+
+' Curso - BloqueContenido (1:N)
+Curso ||--o{ BloqueContenido : contiene
+
+' Curso - ProgresoUsuario (1:N)
+Curso ||--o{ ProgresoUsuario : tiene
+
+' BloqueContenido - Pregunta (1:N)
+BloqueContenido ||--o{ Pregunta : contiene
+
+' ProgresoUsuario - BloqueContenido (N:N)
+ProgresoUsuario }o--o{ BloqueContenido : rastrea progreso
+
+' ProgresoUsuario - Pregunta (N:N)
+ProgresoUsuario }o--o{ Pregunta : rastrea respuestas
+
+' EstadisticasUsuario - Curso (N:N)
+EstadisticasUsuario }o--o{ Curso : rastrea completados
+
+' Herencia de Pregunta
+Pregunta <|-- PreguntaVerdaderoFalso
+Pregunta <|-- PreguntaOpcionMultiple
+Pregunta <|-- PreguntaCompletar
+Pregunta <|-- PreguntaFlashcard
+
+' Implementación de estrategias
+EstrategiaAprendizaje <|.. EstrategiaSecuencial
+EstrategiaAprendizaje <|.. EstrategiaAleatoria
+EstrategiaAprendizaje <|.. EstrategiaRepeticionEspaciada
+
+' Curso usa EstrategiaAprendizaje
+Curso ..> EstrategiaAprendizaje : usa
+
+' BloqueContenido pertenece a Curso
+BloqueContenido }o--|| Curso : pertenece a
+
+' ProgresoUsuario pertenece a Usuario y Curso
+ProgresoUsuario }o--|| Usuario : pertenece a
+ProgresoUsuario }o--|| Curso : pertenece a
+
+' EstadisticasUsuario pertenece a Usuario
+EstadisticasUsuario }o--|| Usuario : pertenece a
+
+@enduml 
