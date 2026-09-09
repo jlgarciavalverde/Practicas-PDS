@@ -23,6 +23,15 @@ Plataforma de gestión de cursos de aprendizaje interactivo desarrollada en Java
 
 ## Arquitectura
 
+```mermaid
+graph TB
+    View[view<br/>Swing] --> Controller[controller<br/>Login / Main]
+    Controller --> Model[model<br/>Curso / Pregunta / Progreso]
+    Controller --> Estrategia[estrategia<br/>Secuencial / Aleatoria / Espaciada]
+    Controller --> DAO[dao<br/>JPA/Hibernate]
+    DAO --> DB[(SQLite)]
+```
+
 El proyecto implementa el patrón MVC con capas bien definidas:
 
 ```
@@ -84,3 +93,7 @@ Proyecto académico — **Universidad de Murcia**, asignatura **Procesos de Desa
 - Josué Marín González
 
 **Profesor:** Jesús Sánchez Cuadrado
+
+## Licencia
+
+MIT — ver [`LICENSE`](./LICENSE).
